@@ -649,10 +649,46 @@ function UpdateCharacterSelection(self)
 		_G["CharSelectCharacterButton"..i]:UnlockHighlight();
 	end
 
-	local row = (CharacterSearch_GetPosition(self.selectedIndex) or 0) - offset;
+	local position = CharacterSearch_GetPosition(self.selectedIndex);
+	local row = (position or 0) - offset;
+	CharSelectMoveUpButton:Hide();
+	CharSelectMoveDownButton:Hide();
 	if ( row > 0 and row <= MAX_CHARACTERS_DISPLAYED ) then
-		_G["CharSelectCharacterButton"..row]:LockHighlight();
+		local button = _G["CharSelectCharacterButton"..row];
+		button:LockHighlight();
+
+		-- Move up/down arrows on the selected row; they swap with the next visible character.
+		CharSelectMoveUpButton:ClearAllPoints();
+		CharSelectMoveUpButton:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -2);
+		if ( position > 1 ) then
+			CharSelectMoveUpButton:Enable();
+		else
+			CharSelectMoveUpButton:Disable();
+		end
+		if ( position < #visibleChars ) then
+			CharSelectMoveDownButton:Enable();
+		else
+			CharSelectMoveDownButton:Disable();
+		end
+		CharSelectMoveUpButton:Show();
+		CharSelectMoveDownButton:Show();
 	end
+end
+
+-- Swap the selected character with the visible one above (-1) or below (1); the
+-- client saves the order per realm.
+function CharacterSelect_MoveCharacter(direction)
+	CharacterSelectSearchBox:ClearFocus();
+	local position = CharacterSearch_GetPosition(CharacterSelect.selectedIndex);
+	local target = position and visibleChars[position + direction];
+	if ( not target ) then
+		return;
+	end
+	PlaySound("igMainMenuOptionCheckBoxOn");
+	SwapCharacters(CharacterSelect.selectedIndex, target);
+	CharacterSelect.selectedIndex = target;
+	CharacterSearch_Rebuild();
+	CharacterSelect_ScrollToIndex(target);
 end
 
 function UpdateCharacterList()

@@ -1,0 +1,120 @@
+--[[
+    Interface > AddOns > WHE: switches for the server's per-character options, which are chat commands:
+        .profxp on|off|status        mod-profession-experience (experience from crafting and gathering)
+        .trashtocash on|off|status   mod-junk-to-gold (gray items sold when looted)
+
+    The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
+    ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
+    The checkboxes follow the server's replies, which are hidden when this add-on asked.
+--]]
+
+local OPTIONS = {
+    {
+        key = "profxp",
+        label = "Gain experience from professions",
+        tooltip = "Crafting and gathering give character experience. Off: only quests and kills do.",
+        -- reply text -> state (true = on, false = off, "locked" = the server doesn't allow opting out)
+        replies = {
+            { "^Profession XP is currently enabled", true },
+            { "^Profession XP is currently disabled", false },
+            { "^You will now gain character experience from professions", true },
+            { "^You will no longer gain character experience from professions", false },
+            { "^Profession XP opt%-out is disabled on this server", "locked" },
+        },
+    },
+    {
+        key = "trashtocash",
+        label = "Sell gray items when looted (Trash to Cash)",
+        tooltip = "Gray items are sold the moment you loot them. Off: they go into your bags as usual.",
+        replies = {
+            { "^Trash to Cash is currently |cff00ff00ON", true },
+            { "^Trash to Cash is currently |cffff0000OFF", false },
+            { "^Trash to Cash: |cff00ff00ON", true },
+            { "^Trash to Cash: |cffff0000OFF", false },
+        },
+    },
+};
+
+local pending = {}; -- key -> replies still expected from our own commands
+
+local function SendCommand(option, argument)
+    pending[option.key] = (pending[option.key] or 0) + 1;
+    SendChatMessage("." .. option.key .. " " .. argument, "WHISPER", nil, UnitName("player"));
+end
+
+local panel = CreateFrame("Frame", "WHEOptionsPanel", UIParent);
+panel.name = "WHE";
+
+local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge");
+title:SetPoint("TOPLEFT", 16, -16);
+title:SetText("WHE");
+
+local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8);
+subtitle:SetPoint("RIGHT", panel, "RIGHT", -32, 0);
+subtitle:SetJustifyH("LEFT");
+subtitle:SetText("Server options for this character. Greyed out until the server answers; a realm without them never does.");
+
+local anchor = subtitle;
+for _, option in ipairs(OPTIONS) do
+    local box = CreateFrame("CheckButton", "WHEOptionsCheck_" .. option.key, panel, "InterfaceOptionsCheckButtonTemplate");
+    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12);
+    _G[box:GetName() .. "Text"]:SetText(option.label);
+    box.tooltipText = option.tooltip;
+    box:Disable();
+    box:SetScript("OnClick", function(self)
+        SendCommand(option, self:GetChecked() and "on" or "off");
+    end);
+    option.box = box;
+    anchor = box;
+end
+
+InterfaceOptions_AddCategory(panel);
+
+local function SetState(option, state)
+    if ( state == "locked" ) then
+        option.box:Disable();
+        option.box.tooltipText = option.tooltip .. "\nThis server doesn't let you turn it off.";
+        return;
+    end
+    option.box:Enable();
+    option.box:SetChecked(state);
+end
+
+-- The filter runs once per chat frame for the same message: count a reply once, on the next frame forget it.
+local resetter = CreateFrame("Frame"); -- not the panel, which is hidden while the options are closed
+resetter:SetScript("OnUpdate", function(self)
+    for _, option in ipairs(OPTIONS) do option.counted = nil; end
+    self:Hide();
+end);
+resetter:Hide();
+
+-- Every matching reply updates the checkbox, so typing the commands by hand keeps it right; only ours are hidden.
+ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, message)
+    for _, option in ipairs(OPTIONS) do
+        for _, reply in ipairs(option.replies) do
+            if ( message:find(reply[1]) ) then
+                if ( option.counted ) then
+                    return true;
+                end
+                SetState(option, reply[2]);
+                if ( (pending[option.key] or 0) > 0 ) then
+                    pending[option.key] = pending[option.key] - 1;
+                    option.counted = true;
+                    resetter:Show();
+                    return true;
+                end
+                return false;
+            end
+        end
+    end
+    return false;
+end);
+
+panel:RegisterEvent("PLAYER_ENTERING_WORLD");
+panel:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_ENTERING_WORLD");
+    for _, option in ipairs(OPTIONS) do
+        SendCommand(option, "status");
+    end
+end);

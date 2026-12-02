@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: WHE Options
+## Notes: Server options in Interface > AddOns > WHE: profession experience and Trash to Cash
+## Author: Medviten
+WHEOptions.lua

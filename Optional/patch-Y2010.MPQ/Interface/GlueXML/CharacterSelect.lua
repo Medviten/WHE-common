@@ -32,6 +32,13 @@ function CharacterSelect_OnLoad(self)
 
 	SetCharSelectModelFrame("CharacterSelect");
 
+	-- patch-Y2010: realms allow more than ten characters. The list looks stock; the mouse wheel over it scrolls.
+	self.listOffset = 0;
+	CharacterSelectCharacterFrame:EnableMouseWheel(true);
+	CharacterSelectCharacterFrame:SetScript("OnMouseWheel", function(frame, delta)
+		CharacterSelect_ScrollList(CharacterSelect.listOffset - delta);
+	end);
+
 	-- Color edit box backdrops
 	local backdropColor = DEFAULT_TOOLTIP_COLOR;
 	CharacterSelectCharacterFrame:SetBackdropBorderColor(backdropColor[1], backdropColor[2], backdropColor[3]);
@@ -297,55 +304,83 @@ end
 
 function UpdateCharacterSelection(self)
 	for i=1, MAX_CHARACTERS_DISPLAYED, 1 do
-		_G["CharSelectCharacterButton"..i]:UnlockHighlight();
+		local button = _G["CharSelectCharacterButton"..i];
+		if ( button:IsShown() and button:GetID() == self.selectedIndex ) then
+			button:LockHighlight();
+		else
+			button:UnlockHighlight();
+		end
 	end
+end
 
-	local index = self.selectedIndex;
-	if ( (index > 0) and (index <= MAX_CHARACTERS_DISPLAYED) )then
-		_G["CharSelectCharacterButton"..index]:LockHighlight();
+-- patch-Y2010: rows the list shows. With ten or more characters one row stays free for the create button, which
+-- stock hides once a realm has ten.
+function CharacterSelect_VisibleRows()
+	if ( GetNumCharacters() >= MAX_CHARACTERS_DISPLAYED ) then
+		return MAX_CHARACTERS_DISPLAYED - 1;
 	end
+	return MAX_CHARACTERS_DISPLAYED;
+end
+
+function CharacterSelect_ScrollList(offset)
+	local largest = math.max(0, GetNumCharacters() - CharacterSelect_VisibleRows());
+	offset = math.max(0, math.min(offset, largest));
+	if ( offset ~= CharacterSelect.listOffset ) then
+		CharacterSelect.listOffset = offset;
+		CharacterSelect_ShowCharacterRows();
+	end
+end
+
+-- patch-Y2010: fills the rows from listOffset on. Each row button (and its paid service buttons) takes the ID of
+-- the character it shows, so the stock click handlers pass the right character.
+function CharacterSelect_ShowCharacterRows()
+	local numChars = GetNumCharacters();
+	local rows = CharacterSelect_VisibleRows();
+	for index=1, MAX_CHARACTERS_DISPLAYED, 1 do
+		local id = CharacterSelect.listOffset + index;
+		local button = _G["CharSelectCharacterButton"..index];
+		_G["CharSelectCharacterCustomize"..index]:Hide();
+		_G["CharSelectRaceChange"..index]:Hide();
+		_G["CharSelectFactionChange"..index]:Hide();
+		if ( index <= rows and id <= numChars ) then
+			local name, race, class, level, zone, sex, ghost, PCC, PRC, PFC = GetCharacterInfo(id);
+			button:SetID(id);
+			_G["CharSelectCharacterCustomize"..index]:SetID(id);
+			_G["CharSelectRaceChange"..index]:SetID(id);
+			_G["CharSelectFactionChange"..index]:SetID(id);
+			if ( not name ) then
+				button:SetText("ERROR - Tell Jeremy");
+			else
+				if ( not zone ) then
+					zone = "";
+				end
+				_G["CharSelectCharacterButton"..index.."ButtonTextName"]:SetText(name);
+				if( ghost ) then
+					_G["CharSelectCharacterButton"..index.."ButtonTextInfo"]:SetFormattedText(CHARACTER_SELECT_INFO_GHOST, level, class);
+				else
+					_G["CharSelectCharacterButton"..index.."ButtonTextInfo"]:SetFormattedText(CHARACTER_SELECT_INFO, level, class);
+				end
+				_G["CharSelectCharacterButton"..index.."ButtonTextLocation"]:SetText(zone);
+			end
+			button:Show();
+			if ( PFC ) then
+				_G["CharSelectFactionChange"..index]:Show();
+			elseif ( PRC ) then
+				_G["CharSelectRaceChange"..index]:Show();
+			elseif ( PCC ) then
+				_G["CharSelectCharacterCustomize"..index]:Show();
+			end
+		else
+			button:Hide();
+		end
+	end
+	UpdateCharacterSelection(CharacterSelect);
 end
 
 function UpdateCharacterList()
 	local numChars = GetNumCharacters();
-	local index = 1;
-	local coords;
-	for i=1, numChars, 1 do
-		local name, race, class, level, zone, sex, ghost, PCC, PRC, PFC = GetCharacterInfo(i);
-		local button = _G["CharSelectCharacterButton"..index];
-		if ( not name ) then
-			button:SetText("ERROR - Tell Jeremy");
-		else
-			if ( not zone ) then
-				zone = "";
-			end
-			_G["CharSelectCharacterButton"..index.."ButtonTextName"]:SetText(name);
-			if( ghost ) then
-				_G["CharSelectCharacterButton"..index.."ButtonTextInfo"]:SetFormattedText(CHARACTER_SELECT_INFO_GHOST, level, class);
-			else
-				_G["CharSelectCharacterButton"..index.."ButtonTextInfo"]:SetFormattedText(CHARACTER_SELECT_INFO, level, class);
-			end
-			_G["CharSelectCharacterButton"..index.."ButtonTextLocation"]:SetText(zone);
-		end
-		button:Show();
-
-		-- setup paid service buttons
-		_G["CharSelectCharacterCustomize"..index]:Hide();
-		_G["CharSelectRaceChange"..index]:Hide();
-		_G["CharSelectFactionChange"..index]:Hide();
-		if ( PFC ) then
-			_G["CharSelectFactionChange"..index]:Show();
-		elseif ( PRC ) then
-			_G["CharSelectRaceChange"..index]:Show();
-		elseif ( PCC ) then
-			_G["CharSelectCharacterCustomize"..index]:Show();
-		end
-
-		index = index + 1;
-		if ( index > MAX_CHARACTERS_DISPLAYED ) then
-			break;
-		end
-	end
+	CharacterSelect_ScrollList(CharacterSelect.listOffset);
+	CharacterSelect_ShowCharacterRows();
 
 	if ( numChars == 0 ) then
 		CharacterSelectDeleteButton:Disable();
@@ -355,26 +390,12 @@ function UpdateCharacterList()
 		CharSelectEnterWorldButton:Enable();
 	end
 
-	CharacterSelect.createIndex = 0;
-	CharSelectCreateCharacterButton:Hide();	
-	
-	local connected = IsConnectedToServer();
-	for i=index, MAX_CHARACTERS_DISPLAYED, 1 do
-		local button = _G["CharSelectCharacterButton"..index];
-		if ( (CharacterSelect.createIndex == 0) and (numChars < MAX_CHARACTERS_PER_REALM) ) then
-			CharacterSelect.createIndex = index;
-			if ( connected ) then
-				--If can create characters position and show the create button
-				CharSelectCreateCharacterButton:SetID(index);
-				--CharSelectCreateCharacterButton:SetPoint("TOP", button, "TOP", 0, -5);
-				CharSelectCreateCharacterButton:Show();	
-			end
-		end
-		_G["CharSelectCharacterCustomize"..index]:Hide();
-		_G["CharSelectFactionChange"..index]:Hide();
-		_G["CharSelectRaceChange"..index]:Hide();
-		button:Hide();
-		index = index + 1;
+	-- patch-Y2010: the server decides how many characters a realm allows, so creating is always offered.
+	CharacterSelect.createIndex = numChars + 1;
+	CharSelectCreateCharacterButton:Hide();
+	if ( IsConnectedToServer() ) then
+		CharSelectCreateCharacterButton:SetID(CharacterSelect.createIndex);
+		CharSelectCreateCharacterButton:Show();
 	end
 
 	if ( numChars == 0 ) then
@@ -427,6 +448,13 @@ function CharacterSelect_SelectCharacter(id, noCreate)
 			SetGlueScreen("charcreate");
 		end
 	else
+		-- patch-Y2010: scroll the list so the selected character is on it.
+		local rows = CharacterSelect_VisibleRows();
+		if ( id > 0 and id <= CharacterSelect.listOffset ) then
+			CharacterSelect_ScrollList(id - 1);
+		elseif ( id > CharacterSelect.listOffset + rows ) then
+			CharacterSelect_ScrollList(id - rows);
+		end
 		CharacterSelect.currentModel = GetSelectBackgroundModel(id);
 		SetBackgroundModel(CharacterSelect,CharacterSelect.currentModel);
 

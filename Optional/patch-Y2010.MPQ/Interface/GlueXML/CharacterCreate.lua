@@ -1,5 +1,26 @@
 CHARACTER_FACING_INCREMENT = 2;
 MAX_RACES = 10;
+-- patch-Y2010: the realm may offer more races than the ten stock ones. Each stock race keeps its stock button
+-- (button.raceIndex holds its index in GetAvailableRaces()); any other race gets none.
+STOCK_RACE_BUTTONS = {
+	HUMAN = 1, DWARF = 2, NIGHTELF = 3, GNOME = 4, DRAENEI = 5,
+	ORC = 6, SCOURGE = 7, TAUREN = 8, TROLL = 9, BLOODELF = 10,
+};
+
+-- patch-Y2010: the GetAvailableRaces() index of the first stock race the realm offers, for a random pick that
+-- landed on a race without a button.
+local function FirstStockRace(...)
+	for i=1, select("#", ...), 3 do
+		if ( STOCK_RACE_BUTTONS[strupper(select(i+1, ...))] ) then
+			return (i - 1)/3 + 1;
+		end
+	end
+end
+
+local function IsStockRace(index, ...)
+	local fileString = index and index > 0 and select(index*3 - 1, ...);
+	return fileString and STOCK_RACE_BUTTONS[strupper(fileString)];
+end
 MAX_CLASSES_PER_RACE = 10;
 NUM_CHAR_CUSTOMIZATIONS = 5;
 MIN_CHAR_NAME_LENGTH = 2;
@@ -104,6 +125,9 @@ function CharacterCreate_OnShow()
 		ResetCharCustomize();
 		CharacterCreateNameEdit:SetText("");
 		CharCreateRandomizeButton:Show();
+		if ( not IsStockRace(GetSelectedRace(), GetAvailableRaces()) ) then
+			SetSelectedRace(FirstStockRace(GetAvailableRaces()));
+		end
 	end
 
 	CharacterCreateEnumerateRaces(GetAvailableRaces());
@@ -157,12 +181,8 @@ end
 
 function CharacterCreateEnumerateRaces(...)
 	CharacterCreate.numRaces = select("#", ...)/3;
-	if ( CharacterCreate.numRaces > MAX_RACES ) then
-		message("Too many races!  Update MAX_RACES");
-		return;
-	end
 	local coords;
-	local index = 1;
+	local index;
 	local button;
 	local gender;
 	local selectedSex = GetSelectedSex();
@@ -171,7 +191,13 @@ function CharacterCreateEnumerateRaces(...)
 	elseif ( selectedSex == SEX_FEMALE ) then
 		gender = "FEMALE";
 	end
+	for i=1, MAX_RACES, 1 do
+		_G["CharacterCreateRaceButton"..i]:Hide();
+		_G["CharacterCreateRaceButton"..i].raceIndex = nil;
+	end
 	for i=1, select("#", ...), 3 do
+		index = STOCK_RACE_BUTTONS[strupper(select(i+1, ...))];
+		if ( index ) then
 		coords = RACE_ICON_TCOORDS[strupper(select(i+1, ...).."_"..gender)];
 		_G["CharacterCreateRaceButton"..index.."NormalTexture"]:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
 		_G["CharacterCreateRaceButton"..index.."PushedTexture"]:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
@@ -188,10 +214,8 @@ function CharacterCreateEnumerateRaces(...)
 			button.name = select(i, ...)
 			button.tooltip = _G[strupper(select(i+1, ...).."_".."DISABLED")];
 		end
-		index = index + 1;
-	end
-	for i=CharacterCreate.numRaces + 1, MAX_RACES, 1 do
-		_G["CharacterCreateRaceButton"..i]:Hide();
+		button.raceIndex = (i - 1)/3 + 1;
+		end
 	end
 end
 
@@ -235,9 +259,9 @@ end
 function SetCharacterRace(id)
 	CharacterCreate.selectedRace = id;
 	local selectedButton;
-	for i=1, CharacterCreate.numRaces, 1 do
+	for i=1, MAX_RACES, 1 do
 		local button = _G["CharacterCreateRaceButton"..i];
-		if ( i == id ) then
+		if ( button.raceIndex and button.raceIndex == id ) then
 			_G["CharacterCreateRaceButton"..i.."Text"]:SetText(button.name);
 			button:SetChecked(1);
 			selectedButton = button;
@@ -261,7 +285,10 @@ function SetCharacterRace(id)
 		gender = "FEMALE";
 	end
 	local coords = RACE_ICON_TCOORDS[fileString.."_"..gender];
-	CharacterCreateRaceIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	-- patch-Y2010: a paid service on a character of a race without a stock icon keeps the last icon.
+	if ( coords ) then
+		CharacterCreateRaceIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	end
 	local raceText = _G["RACE_INFO_"..fileString];
 	local abilityIndex = 1;
 	local tempText = _G["ABILITY_INFO_"..fileString..abilityIndex];
@@ -424,7 +451,10 @@ function SetCharacterGender(sex)
 	CharacterCreateRaceLabel:SetText(race);
 	fileString = strupper(fileString);
 	local coords = RACE_ICON_TCOORDS[fileString.."_"..gender];
-	CharacterCreateRaceIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	-- patch-Y2010: a paid service on a character of a race without a stock icon keeps the last icon.
+	if ( coords ) then
+		CharacterCreateRaceIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	end
 	
 	CharacterChangeFixup();
 end
@@ -530,7 +560,8 @@ function CharacterChangeFixup()
 			end
 		end
 
-		for i=1, MAX_RACES, 1 do
+		for button=1, MAX_RACES, 1 do
+			local i = _G["CharacterCreateRaceButton"..button].raceIndex or 0;
 			local allow = false;
 			if ( PAID_SERVICE_TYPE == PAID_FACTION_CHANGE ) then
 				local faction = GetFactionForRace(PaidChange_GetCurrentRaceIndex());
@@ -548,7 +579,7 @@ function CharacterChangeFixup()
 				end
 			end
 			if (not allow) then
-				local button = _G["CharacterCreateRaceButton"..i];
+				local button = _G["CharacterCreateRaceButton"..button];
 				button:Disable();
 				SetButtonDesaturated(button, true)
 			end

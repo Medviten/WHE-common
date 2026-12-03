@@ -73,7 +73,7 @@
 		<Scripts>
 			<OnClick>
 				if( self.enable ) then
-					CharacterRace_OnClick(self, self:GetID());
+					CharacterRace_OnClick(self, self.raceIndex);
 					CharacterCreateTooltip:Hide();
 				end
 			</OnClick>

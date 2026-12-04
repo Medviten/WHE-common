@@ -144,5 +144,6 @@ AlternatePowerBar.xml
 AnimationSystem.lua
 
 DisableFog_VideoOptions.lua
+FarClip_VideoOptions.lua
 ## add new modules above here
 LocalizationPost.xml

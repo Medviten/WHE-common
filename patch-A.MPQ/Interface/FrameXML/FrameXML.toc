@@ -145,5 +145,6 @@ AnimationSystem.lua
 
 DisableFog_VideoOptions.lua
 FarClip_VideoOptions.lua
+AuctionBuyerPrice.lua
 ## add new modules above here
 LocalizationPost.xml

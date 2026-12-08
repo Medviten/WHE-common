@@ -1,0 +1,100 @@
+--[[
+    Fills in the auction house's buyout with the highest price the server's buyer bot (mod-ah-bot-plus with WHE's
+    patch) will pay, when an item is put in the Auctions tab's sell slot.
+
+    The price comes from the server: an addon whisper to oneself, "WHE_AHPRICE" / "<itemID>", is answered with
+    "<itemID>:<unitCopper>:<stackCapCopper>", the most per item and a cap on a whole stack (0 = none). The bot buys
+    only below a price it picks at random each time it looks, and this is the top of that range, so an auction at it
+    sells rarely; anything lower sells more often.
+
+    The buyout follows the stack size until the buyout is edited by hand (switching per item/per stack counts as an
+    edit; the stock UI converts the price itself). The starting bid is lowered to the buyout if it was higher. On a server without the patch the whisper comes back
+    unanswered and nothing changes.
+
+    GetAuctionSellItemInfo has no item ID, so it is taken from the cursor when the item is clicked or dropped into
+    the slot (ClickAuctionSellItemButton).
+]]
+
+local PREFIX = "WHE_AHPRICE";
+
+local cursorItemID;		-- item on the cursor when the sell slot was last clicked
+local itemID;			-- item asked for
+local unitPrice, stackCap;	-- the server's answer for itemID
+local suggested;		-- the buyout last filled in, in the field's own units
+
+local function AuctionBuyerPrice_Apply(force)
+	if ( not unitPrice or unitPrice <= 0 ) then
+		return;
+	end
+	if ( not force and MoneyInputFrame_GetCopper(BuyoutPrice) ~= suggested ) then
+		return;		-- edited by hand
+	end
+	local count = AuctionsStackSizeEntry:GetNumber();
+	if ( not count or count < 1 ) then
+		count = 1;
+	end
+	local stack = unitPrice * count;
+	if ( stackCap > 0 and stack > stackCap ) then
+		stack = stackCap;
+	end
+	local value = stack;
+	if ( AuctionFrameAuctions.priceType == PRICE_TYPE_UNIT ) then
+		value = floor(stack / count);
+	end
+	if ( value <= 0 ) then
+		return;
+	end
+	suggested = value;
+	MoneyInputFrame_SetCopper(BuyoutPrice, value);
+	if ( MoneyInputFrame_GetCopper(StartPrice) > value ) then
+		MoneyInputFrame_SetCopper(StartPrice, value);
+	end
+	AuctionsFrameAuctions_ValidateAuction();
+end
+
+local function AuctionBuyerPrice_OnSellItem()
+	itemID, unitPrice, stackCap, suggested = nil, nil, nil, nil;
+	local name = GetAuctionSellItemInfo();
+	if ( not name or not cursorItemID or GetItemInfo(cursorItemID) ~= name ) then
+		return;
+	end
+	itemID = cursorItemID;
+	SendAddonMessage(PREFIX, tostring(itemID), "WHISPER", UnitName("player"));
+end
+
+local function AuctionBuyerPrice_Install()
+	local clickSellItem = ClickAuctionSellItemButton;
+	ClickAuctionSellItemButton = function(...)
+		local kind, id = GetCursorInfo();
+		if ( kind == "item" ) then
+			cursorItemID = id;
+		end
+		return clickSellItem(...);
+	end
+	AuctionsItemButton:HookScript("OnEvent", function(self, event)
+		if ( event == "NEW_AUCTION_UPDATE" ) then
+			AuctionBuyerPrice_OnSellItem();
+		end
+	end);
+	AuctionsStackSizeEntry:HookScript("OnTextChanged", function()
+		AuctionBuyerPrice_Apply(false);
+	end);
+end
+
+local frame = CreateFrame("Frame");
+frame:RegisterEvent("ADDON_LOADED");
+frame:RegisterEvent("CHAT_MSG_ADDON");
+frame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
+	if ( event == "ADDON_LOADED" ) then
+		if ( arg1 == "Blizzard_AuctionUI" ) then
+			AuctionBuyerPrice_Install();
+			self:UnregisterEvent("ADDON_LOADED");
+		end
+	elseif ( arg1 == PREFIX and arg3 == "WHISPER" and arg4 == UnitName("player") ) then
+		local id, unit, cap = strmatch(arg2, "^(%d+):(%d+):(%d+)$");
+		if ( id and tonumber(id) == itemID ) then
+			unitPrice, stackCap = tonumber(unit), tonumber(cap);
+			AuctionBuyerPrice_Apply(true);
+		end
+	end
+end);

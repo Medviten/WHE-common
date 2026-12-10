@@ -8,7 +8,7 @@
     sells rarely; anything lower sells more often.
 
     The buyout follows the stack size until the buyout is edited by hand (switching per item/per stack counts as an
-    edit; the stock UI converts the price itself). The starting bid is lowered to the buyout if it was higher. On a server without the patch the whisper comes back
+    edit; the stock UI converts the price itself). The starting bid is set to 3/4 of the buyout: when the bot's random price is under the buyout it bids the starting price, so the stock default (1.5x the vendor sell-back price) sells far too low. On a server without the patch the whisper comes back
     unanswered and nothing changes.
 
     GetAuctionSellItemInfo has no item ID, so it is read from a hidden tooltip of the sell slot (SetAuctionSellItem),
@@ -47,9 +47,8 @@ local function AuctionBuyerPrice_Apply(force)
 	end
 	suggested = value;
 	MoneyInputFrame_SetCopper(BuyoutPrice, value);
-	if ( MoneyInputFrame_GetCopper(StartPrice) > value ) then
-		MoneyInputFrame_SetCopper(StartPrice, value);
-	end
+	-- the bot bids the starting price when its random price is under the buyout, so a low start sells low
+	MoneyInputFrame_SetCopper(StartPrice, floor(value * 3 / 4));
 	AuctionsFrameAuctions_ValidateAuction();
 end
 

@@ -1,14 +1,14 @@
 --[[
-    Fills in the auction house's buyout with the highest price the server's buyer bot (mod-ah-bot-plus with WHE's
-    patch) will pay, when an item is put in the Auctions tab's sell slot.
+    Fills in the auction house's buyout and starting price with a price the server's buyer bot (mod-ah-bot-plus with
+    WHE's patch) pays on most of its looks, when an item is put in the Auctions tab's sell slot.
 
     The price comes from the server: an addon whisper to oneself, "WHE_AHPRICE" / "<itemID>", is answered with
     "<itemID>:<unitCopper>:<stackCapCopper>", the most per item and a cap on a whole stack (0 = none). The bot buys
-    only below a price it picks at random each time it looks, and this is the top of that range, so an auction at it
-    sells rarely; anything lower sells more often.
+    only below a price it picks at random each time it looks; this is the item's base value, which it beats about 60% of
+    the time (vendor-sold items: the vendor's price, which it nearly always beats), so an auction at it sells, if not at once.
 
     The buyout follows the stack size until the buyout is edited by hand (switching per item/per stack counts as an
-    edit; the stock UI converts the price itself). The starting bid is set to 3/4 of the buyout: when the bot's random price is under the buyout it bids the starting price, so the stock default (1.5x the vendor sell-back price) sells far too low. On a server without the patch the whisper comes back
+    edit; the stock UI converts the price itself). The starting bid is set to the buyout: when the bot's random price is under the buyout it bids the starting price, so a lower start would only sell lower. On a server without the patch the whisper comes back
     unanswered and nothing changes.
 
     GetAuctionSellItemInfo has no item ID, so it is read from a hidden tooltip of the sell slot (SetAuctionSellItem),
@@ -47,8 +47,8 @@ local function AuctionBuyerPrice_Apply(force)
 	end
 	suggested = value;
 	MoneyInputFrame_SetCopper(BuyoutPrice, value);
-	-- the bot bids the starting price when its random price is under the buyout, so a low start sells low
-	MoneyInputFrame_SetCopper(StartPrice, floor(value * 3 / 4));
+	-- the bot bids the starting price when its random price is under the buyout, so a lower start only sells lower
+	MoneyInputFrame_SetCopper(StartPrice, value);
 	AuctionsFrameAuctions_ValidateAuction();
 end
 

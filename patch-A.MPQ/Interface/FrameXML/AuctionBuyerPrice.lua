@@ -11,13 +11,14 @@
     edit; the stock UI converts the price itself). The starting bid is lowered to the buyout if it was higher. On a server without the patch the whisper comes back
     unanswered and nothing changes.
 
-    GetAuctionSellItemInfo has no item ID, so it is taken from the cursor when the item is clicked or dropped into
-    the slot (ClickAuctionSellItemButton).
+    GetAuctionSellItemInfo has no item ID, so it is read from a hidden tooltip of the sell slot (SetAuctionSellItem),
+    which works however the item got there: dropped, clicked, or right-clicked in a bag (UseContainerItem, which
+    bypasses ClickAuctionSellItemButton).
 ]]
 
 local PREFIX = "WHE_AHPRICE";
 
-local cursorItemID;		-- item on the cursor when the sell slot was last clicked
+local scanTip;			-- hidden tooltip that reads the sell slot's item link
 local itemID;			-- item asked for
 local unitPrice, stackCap;	-- the server's answer for itemID
 local suggested;		-- the buyout last filled in, in the field's own units
@@ -54,23 +55,22 @@ end
 
 local function AuctionBuyerPrice_OnSellItem()
 	itemID, unitPrice, stackCap, suggested = nil, nil, nil, nil;
-	local name = GetAuctionSellItemInfo();
-	if ( not name or not cursorItemID or GetItemInfo(cursorItemID) ~= name ) then
+	if ( not GetAuctionSellItemInfo() ) then
 		return;
 	end
-	itemID = cursorItemID;
+	scanTip:SetOwner(UIParent, "ANCHOR_NONE");
+	scanTip:SetAuctionSellItem();
+	local _, link = scanTip:GetItem();
+	scanTip:Hide();
+	itemID = link and tonumber(strmatch(link, "item:(%d+)"));
+	if ( not itemID ) then
+		return;
+	end
 	SendAddonMessage(PREFIX, tostring(itemID), "WHISPER", UnitName("player"));
 end
 
 local function AuctionBuyerPrice_Install()
-	local clickSellItem = ClickAuctionSellItemButton;
-	ClickAuctionSellItemButton = function(...)
-		local kind, id = GetCursorInfo();
-		if ( kind == "item" ) then
-			cursorItemID = id;
-		end
-		return clickSellItem(...);
-	end
+	scanTip = CreateFrame("GameTooltip", "AuctionBuyerPriceScanTip", UIParent, "GameTooltipTemplate");
 	AuctionsItemButton:HookScript("OnEvent", function(self, event)
 		if ( event == "NEW_AUCTION_UPDATE" ) then
 			AuctionBuyerPrice_OnSellItem();

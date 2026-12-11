@@ -12,12 +12,55 @@ WORLDMAP_WINTERGRASP_ID = 502;
 -- F-149: Draenor, a continent on the Cosmic map as Outland; found by its map name, since its index depends on which
 -- continents the realm has
 WORLDMAP_DRAENOR_NAME = "Draenor";
+-- F-149: retail's Argus: a button on the Broken Isles map, and its zones buttons on its planet map (not to scale, so no
+-- .zmp clicks them); zooming out of it goes back to the Broken Isles. Found by map name, as Draenor
+WORLDMAP_ARGUS_NAME = "Argus";
+WORLDMAP_BROKEN_ISLES_NAME = "Broken Isles";
+WORLDMAP_ARGUS_ZONES = { ArgusKrokuunButton = "Krokuun", ArgusEredathButton = "Eredath", ArgusAntoranWastesButton = "Antoran Wastes" };
 
 function WorldMapFrame_GetContinentIndex(name)
 	local continents = {GetMapContinents()};
 	for i = 1, #continents do
 		if ( continents[i] == name ) then
 			return i;
+		end
+	end
+end
+
+-- F-149: the Argus buttons, shown on the Broken Isles' and Argus' continent maps
+function WorldMapFrame_UpdateArgusButtons()
+	local argus = WorldMapFrame_GetContinentIndex(WORLDMAP_ARGUS_NAME);
+	local continent = argus and GetCurrentMapZone() == 0 and GetCurrentMapContinent();
+	if ( continent and continent == WorldMapFrame_GetContinentIndex(WORLDMAP_BROKEN_ISLES_NAME) ) then
+		ArgusButton:Show();
+	else
+		ArgusButton:Hide();
+	end
+	for button in pairs(WORLDMAP_ARGUS_ZONES) do
+		if ( continent == argus ) then
+			_G[button]:Show();
+		else
+			_G[button]:Hide();
+		end
+	end
+end
+
+function WorldMapArgusButton_OnClick(self, button)
+	if ( button == "RightButton" ) then
+		WorldMapZoomOutButton_OnClick();
+		return;
+	end
+	local argus = WorldMapFrame_GetContinentIndex(WORLDMAP_ARGUS_NAME);
+	local zone = WORLDMAP_ARGUS_ZONES[self:GetName()];
+	if ( not zone ) then
+		SetMapZoom(argus);
+		return;
+	end
+	local zones = {GetMapZones(argus)};
+	for i = 1, #zones do
+		if ( zones[i] == zone ) then
+			SetMapZoom(argus, i);
+			return;
 		end
 	end
 end
@@ -264,6 +307,7 @@ function WorldMapFrame_Update()
 		AzerothButton:Hide();
 		DraenorButton:Hide();
 	end
+	WorldMapFrame_UpdateArgusButtons();
 
 	local texName;
 	local dungeonLevel = GetCurrentMapDungeonLevel();
@@ -658,6 +702,8 @@ function WorldMapZoomOutButton_OnClick()
 		ZoomOut();
 	elseif ( GetCurrentMapContinent() == WORLDMAP_OUTLAND_ID or GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_DRAENOR_NAME) ) then
 		SetMapZoom(WORLDMAP_COSMIC_ID);
+	elseif ( GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_ARGUS_NAME) and WorldMapFrame_GetContinentIndex(WORLDMAP_BROKEN_ISLES_NAME) ) then
+		SetMapZoom(WorldMapFrame_GetContinentIndex(WORLDMAP_BROKEN_ISLES_NAME));
 	else
 		SetMapZoom(WORLDMAP_WORLD_ID);
 	end

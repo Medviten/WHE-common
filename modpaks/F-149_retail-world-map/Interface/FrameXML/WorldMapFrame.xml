@@ -894,6 +894,92 @@
 						</Scripts>
 						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Cosmic\Cosmic-Draenor-Highlight" setAllPoints="true" alphaMode="ADD"/>
 					</Button>
+					<!-- F-149: retail's Argus: its button on the Broken Isles map and its zones' on its planet map (UiMapLink
+					     rectangles and atlas highlights, tools/models/retail_world_map.py prints them) -->
+					<Button name="ArgusButton" hidden="true">
+						<Size>
+							<AbsDimension x="302" y="278"/>
+						</Size>
+						<Anchors>
+							<Anchor point="TOPLEFT">
+								<Offset>
+									<AbsDimension x="700" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnLoad>
+								self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+							</OnLoad>
+							<OnClick>
+								WorldMapArgusButton_OnClick(self, button);
+							</OnClick>
+						</Scripts>
+						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\BrokenIsles\BrokenIsles-Argus-Highlight" setAllPoints="true" alphaMode="ADD"/>
+					</Button>
+					<Button name="ArgusKrokuunButton" hidden="true">
+						<Size>
+							<AbsDimension x="244" y="187"/>
+						</Size>
+						<Anchors>
+							<Anchor point="TOPLEFT">
+								<Offset>
+									<AbsDimension x="532" y="-353"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnLoad>
+								self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+							</OnLoad>
+							<OnClick>
+								WorldMapArgusButton_OnClick(self, button);
+							</OnClick>
+						</Scripts>
+						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Argus\Argus-Krokuun-Highlight" setAllPoints="true" alphaMode="ADD"/>
+					</Button>
+					<Button name="ArgusEredathButton" hidden="true">
+						<Size>
+							<AbsDimension x="216" y="211"/>
+						</Size>
+						<Anchors>
+							<Anchor point="TOPLEFT">
+								<Offset>
+									<AbsDimension x="515" y="-75"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnLoad>
+								self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+							</OnLoad>
+							<OnClick>
+								WorldMapArgusButton_OnClick(self, button);
+							</OnClick>
+						</Scripts>
+						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Argus\Argus-Eredath-Highlight" setAllPoints="true" alphaMode="ADD"/>
+					</Button>
+					<Button name="ArgusAntoranWastesButton" hidden="true">
+						<Size>
+							<AbsDimension x="240" y="231"/>
+						</Size>
+						<Anchors>
+							<Anchor point="TOPLEFT">
+								<Offset>
+									<AbsDimension x="205" y="-231"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnLoad>
+								self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+							</OnLoad>
+							<OnClick>
+								WorldMapArgusButton_OnClick(self, button);
+							</OnClick>
+						</Scripts>
+						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Argus\Argus-AntoranWastes-Highlight" setAllPoints="true" alphaMode="ADD"/>
+					</Button>
 				</Frames>
 <!-- This animation blanks the wall display in Wintergrasp. Remove for now, revisit later.
 				<Animations>

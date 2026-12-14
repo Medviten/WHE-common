@@ -2,6 +2,7 @@
     Interface > AddOns > WHE: switches for the server's per-character options, which are chat commands:
         .profxp on|off|status        mod-profession-experience (experience from crafting and gathering)
         .trashtocash on|off|status   mod-junk-to-gold (gray items sold when looted)
+        .dungeonrespawn on|off|status DungeonRespawn (respawn at the dungeon entrance, not the graveyard)
 
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
@@ -31,6 +32,17 @@ local OPTIONS = {
             { "^Trash to Cash is currently |cffff0000OFF", false },
             { "^Trash to Cash: |cff00ff00ON", true },
             { "^Trash to Cash: |cffff0000OFF", false },
+        },
+    },
+    {
+        key = "dungeonrespawn",
+        label = "Respawn at the dungeon entrance",
+        tooltip = "Releasing your spirit in a dungeon or raid brings you back alive at its entrance. Off: you run back from the graveyard.",
+        replies = {
+            { "^Dungeon respawn is currently enabled", true },
+            { "^Dungeon respawn is currently disabled", false },
+            { "^Dungeon respawn enabled", true },
+            { "^Dungeon respawn disabled", false },
         },
     },
 };

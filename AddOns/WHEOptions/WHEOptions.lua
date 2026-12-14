@@ -3,6 +3,7 @@
         .profxp on|off|status        mod-profession-experience (experience from crafting and gathering)
         .trashtocash on|off|status   mod-junk-to-gold (gray items sold when looted)
         .dungeonrespawn on|off|status DungeonRespawn (respawn at the dungeon entrance, not the graveyard)
+        .honorguard on|off|status    mod-gain-honor-guard (honor from enemy guards and elites)
 
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
@@ -43,6 +44,15 @@ local OPTIONS = {
             { "^Dungeon respawn is currently disabled", false },
             { "^Dungeon respawn enabled", true },
             { "^Dungeon respawn disabled", false },
+        },
+    },
+    {
+        key = "honorguard",
+        label = "Gain honor from guards and elites",
+        tooltip = "Killing guards and elite creatures gives honor and honorable kills, as the realm allows. Off: only players do.",
+        replies = {
+            { "^Honor from guard and elite kills is on", true },
+            { "^Honor from guard and elite kills is off", false },
         },
     },
 };

@@ -146,5 +146,8 @@ AnimationSystem.lua
 DisableFog_VideoOptions.lua
 FarClip_VideoOptions.lua
 AuctionBuyerPrice.lua
+ArchaeologyTemplates.xml
+ArchaeologyFrame.xml
+ArchaeologyDigSites.xml
 ## add new modules above here
 LocalizationPost.xml

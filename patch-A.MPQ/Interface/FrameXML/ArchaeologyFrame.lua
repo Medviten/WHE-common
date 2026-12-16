@@ -109,6 +109,7 @@ function ArchaeologyFrame_OnLoad(self)
 	self:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
 	self:RegisterEvent("SKILL_LINES_CHANGED");
 	self:RegisterEvent("BAG_UPDATE");
+	self:RegisterEvent("ARCHAEOLOGY_TOGGLE");	-- WHE: the client fires it when the Archaeology spell is cast (spellbook), as UIParent did in Cataclysm
 	
 	
 	-- WHE: Cataclysm's readyAnim targeted the glow from the XML; 3.3.5a's Alpha has no target, so it is made here
@@ -216,7 +217,9 @@ end
 
 
 function ArchaeologyFrame_OnEvent(self, event, ...)
-	if event == "ARTIFACT_COMPLETE" then
+	if event == "ARCHAEOLOGY_TOGGLE" then
+		ArchaeologyFrame_Toggle();
+	elseif event == "ARTIFACT_COMPLETE" then
 		local name  = ...;
 		if self.artifactPage:IsShown() and self.artifactPage.currentName == name  then
 			self.artifactPage.glow:SetFrameLevel(self:GetFrameLevel()+3);

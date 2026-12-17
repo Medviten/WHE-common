@@ -894,6 +894,25 @@
 						</Scripts>
 						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Cosmic\Cosmic-Draenor-Highlight" setAllPoints="true" alphaMode="ADD"/>
 					</Button>
+					<!-- F-166: the Shadowlands (map 2222), as Draenor -->
+					<Button name="ShadowlandsButton" hidden="true">
+						<Size>
+							<AbsDimension x="334" y="230"/>
+						</Size>
+						<Anchors>
+							<Anchor point="TOPLEFT">
+								<Offset>
+									<AbsDimension x="15" y="-50"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnClick>
+								SetMapZoom(WorldMapFrame_GetContinentIndex(WORLDMAP_SHADOWLANDS_NAME));
+							</OnClick>
+						</Scripts>
+						<HighlightTexture name="$parentHighlight" file="Interface\WorldMap\Cosmic\Cosmic-Shadowlands-Highlight" setAllPoints="true" alphaMode="ADD"/>
+					</Button>
 					<!-- F-149: retail's Argus: its button on the Broken Isles map and its zones' on its planet map (UiMapLink
 					     rectangles and atlas highlights, tools/models/retail_world_map.py prints them) -->
 					<Button name="ArgusButton" hidden="true">

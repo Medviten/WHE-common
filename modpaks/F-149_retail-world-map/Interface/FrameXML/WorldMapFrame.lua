@@ -12,6 +12,8 @@ WORLDMAP_WINTERGRASP_ID = 502;
 -- F-149: Draenor, a continent on the Cosmic map as Outland; found by its map name, since its index depends on which
 -- continents the realm has
 WORLDMAP_DRAENOR_NAME = "Draenor";
+-- F-166: the Shadowlands (map 2222), a Cosmic map continent as Draenor
+WORLDMAP_SHADOWLANDS_NAME = "The Shadowlands";
 -- F-149: retail's Argus: a button on the Broken Isles map, and its zones buttons on its planet map (not to scale, so no
 -- .zmp clicks them); zooming out of it goes back to the Broken Isles. Found by map name, as Draenor
 WORLDMAP_ARGUS_NAME = "Argus";
@@ -286,7 +288,9 @@ function WorldMapFrame_OnKeyDown(self, key)
 end
 
 function WorldMapFrame_Update()
-	local mapFileName, textureHeight = GetMapInfo();
+	-- WHE: baseFileName (client 4th value) is a phase map's base map (Turtle / Cataclysm world), whose tiles show
+	-- where the phase art has none
+	local mapFileName, textureHeight, _, baseFileName = GetMapInfo();
 	if ( not mapFileName ) then
 		if ( GetCurrentMapContinent() == WORLDMAP_COSMIC_ID ) then
 			mapFileName = "Cosmic";
@@ -295,17 +299,22 @@ function WorldMapFrame_Update()
 			if ( WorldMapFrame_GetContinentIndex(WORLDMAP_DRAENOR_NAME) ) then
 				DraenorButton:Show();
 			end
+			if ( WorldMapFrame_GetContinentIndex(WORLDMAP_SHADOWLANDS_NAME) ) then
+				ShadowlandsButton:Show();
+			end
 		else
 			-- Temporary Hack (Temporary meaning 2 yrs, haha)
 			mapFileName = "World";
 			OutlandButton:Hide();
 			AzerothButton:Hide();
 			DraenorButton:Hide();
+			ShadowlandsButton:Hide();
 		end
 	else
 		OutlandButton:Hide();
 		AzerothButton:Hide();
 		DraenorButton:Hide();
+		ShadowlandsButton:Hide();
 	end
 	WorldMapFrame_UpdateArgusButtons();
 
@@ -322,8 +331,11 @@ function WorldMapFrame_Update()
 	end
 	for i=1, NUM_WORLDMAP_DETAIL_TILES do
 		texName = "Interface\\WorldMap\\"..mapFileName.."\\"..completeMapFileName..i;
-		_G["WorldMapDetailTile"..i]:SetTexture(texName);
-	end		
+		if ( not _G["WorldMapDetailTile"..i]:SetTexture(texName) and baseFileName ) then
+			_G["WorldMapDetailTile"..i]:SetTexture("Interface\\WorldMap\\"..baseFileName.."\\"..
+				(dungeonLevel > 0 and baseFileName..dungeonLevel.."_" or baseFileName)..i);
+		end
+	end
 	--WorldMapHighlight:Hide();
 
 	-- Enable/Disable zoom out button
@@ -700,7 +712,8 @@ function WorldMapZoomOutButton_OnClick()
 		ZoomOut();
 	elseif ( GetCurrentMapContinent() == WORLDMAP_COSMIC_ID ) then
 		ZoomOut();
-	elseif ( GetCurrentMapContinent() == WORLDMAP_OUTLAND_ID or GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_DRAENOR_NAME) ) then
+	elseif ( GetCurrentMapContinent() == WORLDMAP_OUTLAND_ID or GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_DRAENOR_NAME)
+		or GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_SHADOWLANDS_NAME) ) then
 		SetMapZoom(WORLDMAP_COSMIC_ID);
 	elseif ( GetCurrentMapContinent() == WorldMapFrame_GetContinentIndex(WORLDMAP_ARGUS_NAME) and WorldMapFrame_GetContinentIndex(WORLDMAP_BROKEN_ISLES_NAME) ) then
 		SetMapZoom(WorldMapFrame_GetContinentIndex(WORLDMAP_BROKEN_ISLES_NAME));

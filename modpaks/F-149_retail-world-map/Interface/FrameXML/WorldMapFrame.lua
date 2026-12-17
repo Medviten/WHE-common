@@ -289,8 +289,9 @@ end
 
 function WorldMapFrame_Update()
 	-- WHE: baseFileName (client 4th value) is a phase map's base map (Turtle / Cataclysm world), whose tiles show
-	-- where the phase art has none
-	local mapFileName, textureHeight, _, baseFileName = GetMapInfo();
+	-- where the phase art has none; phaseSuffix (5th) the shown phase's ("Turtle"): the World map is World<suffix>
+	-- where that art has tiles
+	local mapFileName, textureHeight, _, baseFileName, phaseSuffix = GetMapInfo();
 	if ( not mapFileName ) then
 		if ( GetCurrentMapContinent() == WORLDMAP_COSMIC_ID ) then
 			mapFileName = "Cosmic";
@@ -305,6 +306,9 @@ function WorldMapFrame_Update()
 		else
 			-- Temporary Hack (Temporary meaning 2 yrs, haha)
 			mapFileName = "World";
+			if ( phaseSuffix ) then
+				mapFileName, baseFileName = "World"..phaseSuffix, "World";
+			end
 			OutlandButton:Hide();
 			AzerothButton:Hide();
 			DraenorButton:Hide();
@@ -826,9 +830,10 @@ function WorldMapButton_OnUpdate(self, elapsed)
 	local adjustedY = (centerY + (height/2) - y ) / height;
 	local adjustedX = (x - (centerX - (width/2))) / width;
 	
-	local name, fileName, texPercentageX, texPercentageY, textureX, textureY, scrollChildX, scrollChildY
+	-- WHE: baseHighlight (client 9th value) is a phase map's base map, whose highlight shows where the phase has none
+	local name, fileName, texPercentageX, texPercentageY, textureX, textureY, scrollChildX, scrollChildY, baseHighlight
 	if ( self:IsMouseOver() ) then
-		name, fileName, texPercentageX, texPercentageY, textureX, textureY, scrollChildX, scrollChildY = UpdateMapHighlight( adjustedX, adjustedY );
+		name, fileName, texPercentageX, texPercentageY, textureX, textureY, scrollChildX, scrollChildY, baseHighlight = UpdateMapHighlight( adjustedX, adjustedY );
 	end
 
 	WorldMapFrame.areaName = name;
@@ -837,7 +842,9 @@ function WorldMapButton_OnUpdate(self, elapsed)
 	end
 	if ( fileName ) then
 		WorldMapHighlight:SetTexCoord(0, texPercentageX, 0, texPercentageY);
-		WorldMapHighlight:SetTexture("Interface\\WorldMap\\"..fileName.."\\"..fileName.."Highlight");
+		if ( not WorldMapHighlight:SetTexture("Interface\\WorldMap\\"..fileName.."\\"..fileName.."Highlight") ) then
+			WorldMapHighlight:SetTexture(baseHighlight and "Interface\\WorldMap\\"..baseHighlight.."\\"..baseHighlight.."Highlight");
+		end
 		textureX = textureX * width;
 		textureY = textureY * height;
 		scrollChildX = scrollChildX * width;

@@ -39,6 +39,7 @@ DruidForms_CharacterCreate.lua
 MaleOnly_CharacterCreate.lua
 RetailRace_CharacterCreate.lua
 HeroClass_CharacterCreate.lua
+DemonHunter_CharacterCreate.lua
 Realm_CharacterCreate.lua
 SavePassword_AccountLogin.lua
 ## This Always Runs Last, Add New Items above it.

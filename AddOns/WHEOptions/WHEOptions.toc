@@ -1,5 +1,5 @@
 ## Interface: 30300
 ## Title: WHE Options
-## Notes: Server options in Interface > AddOns > WHE: profession experience, Trash to Cash, dungeon respawn and honor from guards and elites
+## Notes: Server options in Interface > AddOns > WHE: profession experience, Trash to Cash, dungeon respawn, dungeon scaling and honor from guards and elites
 ## Author: Medviten
 WHEOptions.lua

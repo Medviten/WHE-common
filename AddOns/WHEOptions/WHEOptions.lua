@@ -4,6 +4,7 @@
         .trashtocash on|off|status   mod-junk-to-gold (gray items sold when looted)
         .dungeonrespawn on|off|status DungeonRespawn (respawn at the dungeon entrance, not the graveyard)
         .honorguard on|off|status    mod-gain-honor-guard (honor from enemy guards and elites)
+        .dungeonscale on|off|status  mod-dungeon-scale (dungeons scaled to the number of players)
 
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
@@ -55,6 +56,16 @@ local OPTIONS = {
             { "^Honor from guard and elite kills is off", false },
         },
     },
+    {
+        key = "dungeonscale",
+        label = "Scale dungeons to group size",
+        tooltip = "Enemies in dungeons and raids, and their rewards, are scaled to the number of players inside, bots included. The group leader's setting decides, for dungeons entered from now on. Off: dungeons are unchanged.",
+        replies = {
+            { "^Dungeon scaling is on", true },
+            { "^Dungeon scaling is off", false },
+            { "^Dungeon scaling is not available", "locked" },
+        },
+    },
 };
 
 local pending = {}; -- key -> replies still expected from our own commands
@@ -96,7 +107,7 @@ InterfaceOptions_AddCategory(panel);
 local function SetState(option, state)
     if ( state == "locked" ) then
         option.box:Disable();
-        option.box.tooltipText = option.tooltip .. "\nThis server doesn't let you turn it off.";
+        option.box.tooltipText = option.tooltip .. "\nThis server doesn't let you change it.";
         return;
     end
     option.box:Enable();

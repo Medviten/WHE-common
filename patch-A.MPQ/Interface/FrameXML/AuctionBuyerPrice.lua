@@ -17,6 +17,7 @@
 ]]
 
 local PREFIX = "WHE_AHPRICE";
+local PRICE_TYPE_UNIT = 1;	-- Blizzard_AuctionUI's value; its own PRICE_TYPE_UNIT is a local we can't see
 
 local scanTip;			-- hidden tooltip that reads the sell slot's item link
 local itemID;			-- item asked for

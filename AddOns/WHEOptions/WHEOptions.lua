@@ -64,6 +64,7 @@ local OPTIONS = {
             { "^Dungeon scaling is on", true },
             { "^Dungeon scaling is off", false },
             { "^Dungeon scaling is not available", "locked" },
+            { "Command 'dungeonscale[^']*' does not exist", "locked" }, -- a realm without the module
         },
     },
 };

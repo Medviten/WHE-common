@@ -5,6 +5,8 @@
         .dungeonrespawn on|off|status DungeonRespawn (respawn at the dungeon entrance, not the graveyard)
         .honorguard on|off|status    mod-gain-honor-guard (honor from enemy guards and elites)
         .dungeonscale on|off|status  mod-dungeon-scale (dungeons scaled to the number of players)
+        .aoeloot on|off|status       mod-aoe-loot (one loot window for all nearby corpses)
+        .lootmail on|off|status      mod-aoe-loot (loot that doesn't fit in the bags is mailed)
 
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
@@ -65,6 +67,32 @@ local OPTIONS = {
             { "^Dungeon scaling is off", false },
             { "^Dungeon scaling is not available", "locked" },
             { "Command 'dungeonscale[^']*' does not exist", "locked" }, -- a realm without the module
+        },
+    },
+    {
+        key = "aoeloot",
+        label = "Loot all nearby corpses at once (AoE loot)",
+        tooltip = "Opening one corpse shows the loot of every nearby corpse you can loot. Off: one corpse at a time.",
+        replies = {
+            { "^AOE Loot is on for your character", true },
+            { "^AOE Loot is off for your character", false },
+            { "^AOE Loot is already enabled", true },
+            { "^AOE Loot enabled", true },
+            { "^AOE Loot is already disabled", false },
+            { "^AOE Loot disabled", false },
+            { "^AOE Loot is not available", "locked" },
+            { "Command 'aoeloot[^']*' does not exist", "locked" },
+        },
+    },
+    {
+        key = "lootmail",
+        label = "Mail loot that doesn't fit in your bags",
+        tooltip = "Looting with full bags mails the item to you instead, from corpses, chests, herbs, ore and fishing. Unique and quest items with a carry limit are never mailed. Off: the loot stays where it is.",
+        replies = {
+            { "^Loot mail is on", true },
+            { "^Loot mail is off", false },
+            { "^Loot mail is not available", "locked" },
+            { "Command 'lootmail[^']*' does not exist", "locked" },
         },
     },
 };

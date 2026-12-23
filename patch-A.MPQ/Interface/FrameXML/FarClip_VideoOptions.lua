@@ -106,4 +106,56 @@ if ( pcall(GetCVarDefault, "farClipLimit") ) then
 		box:ClearFocus();
 		ShowCurrent();
 	end
+
+	-- Detail Distance (yards): the terrainDetailDistance CVar, how far full-detail terrain, buildings and doodads load
+	-- on Vulkan; the horizon draws the rest of the view distance. Enter applies it; Okay applies a typed value too.
+	if ( pcall(GetCVarDefault, "terrainDetailDistance") ) then
+		local DETAIL_MIN, DETAIL_MAX = 300, 5000;	-- the client's range (WorldParam_CVar.cpp, World::DetailFarClip)
+
+		local detailLabel = panel:CreateFontString("VideoOptionsEffectsPanelDetailDistanceLabel", "ARTWORK", "GameFontNormalSmall");
+		detailLabel:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -12);
+		detailLabel:SetText("Detail Distance (yards)");
+
+		local detail = CreateFrame("EditBox", "VideoOptionsEffectsPanelDetailDistance", panel, "InputBoxTemplate");
+		detail:SetSize(52, 20);
+		detail:SetPoint("LEFT", detailLabel, "RIGHT", 10, 0);
+		detail:SetAutoFocus(false);
+		detail:SetNumeric(true);
+		detail:SetMaxLetters(4);
+
+		local function DetailCurrent ()
+			detail:SetText(floor((tonumber(GetCVar("terrainDetailDistance")) or 2000) + 0.5));
+		end
+
+		local function DetailApply ()
+			local value = tonumber(detail:GetText());
+			-- Only on a change: each set rebuilds the terrain pools
+			if ( value and value ~= tonumber(GetCVar("terrainDetailDistance")) ) then
+				SetCVar("terrainDetailDistance", max(DETAIL_MIN, min(DETAIL_MAX, floor(value))));
+			end
+			DetailCurrent();
+		end
+
+		detail:SetScript("OnEnterPressed", function (self)
+			DetailApply();
+			self:ClearFocus();
+		end);
+		detail:SetScript("OnEscapePressed", function (self)
+			DetailCurrent();
+			self:ClearFocus();
+		end);
+		detail:SetScript("OnEnter", function (self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+			GameTooltip:SetText("Vulkan only: how far full-detail terrain, buildings and doodads load (300-5000 yards). Past it, only the low-detail horizon draws, out to the view distance. Lower is faster.", nil, nil, nil, nil, 1);
+		end);
+		detail:SetScript("OnLeave", GameTooltip_Hide);
+		panel:HookScript("OnShow", DetailCurrent);
+
+		local detailOkay = panel.okay;
+		panel.okay = function (self, ...)
+			detailOkay(self, ...);
+			DetailApply();
+			detail:ClearFocus();
+		end
+	end
 end

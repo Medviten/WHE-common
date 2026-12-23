@@ -5,17 +5,17 @@
 
     When the number is above what the client would allow (the stock cap of ~791 yards on old-world maps, or the
     custom client's farClipLimit CVar when set), farClipLimit is raised to it first. The client holds farClipLimit
-    to 5000 (higher crashed it), so the field does too. The View Distance slider's range follows GetCVarMax, so after
+    to 10000, so the field does too (on Vulkan, past terrainDetailDistance only the horizon draws). The View Distance slider's range follows GetCVarMax, so after
     a raise it reaches the new limit, and slider and field show each other's value.
 
     A stock client has no farClipLimit CVar; there the field isn't made.
 ]]
 
 FARCLIP_CUSTOM = "View Distance (yards)";
-OPTION_TOOLTIP_FARCLIP_CUSTOM = "Type a view distance and press Enter. Up to 5000 yards; far distances cost frame rate and memory.";
+OPTION_TOOLTIP_FARCLIP_CUSTOM = "Type a view distance and press Enter. Up to 10000 yards; far distances cost frame rate and memory.";
 
 local FARCLIP_MIN = 177;		-- GetCVarMin("farclip")
-local FARCLIP_MAX = 5000;		-- the client's farClipLimit maximum (WorldParam_CVar.cpp)
+local FARCLIP_MAX = 10000;		-- the client's farClipLimit maximum (WorldParam_CVar.cpp)
 local FARCLIP_STOCK_CAP = 791;	-- lowest stock cap (2375 / 3, old-world maps without farClipOverride)
 
 if ( pcall(GetCVarDefault, "farClipLimit") ) then
@@ -27,11 +27,11 @@ if ( pcall(GetCVarDefault, "farClipLimit") ) then
 	label:SetText(FARCLIP_CUSTOM);
 
 	local box = CreateFrame("EditBox", "VideoOptionsEffectsPanelFarClip", panel, "InputBoxTemplate");
-	box:SetSize(44, 20);
+	box:SetSize(52, 20);
 	box:SetPoint("LEFT", label, "RIGHT", 10, 0);
 	box:SetAutoFocus(false);
 	box:SetNumeric(true);
-	box:SetMaxLetters(4);
+	box:SetMaxLetters(5);
 
 	local function CurrentFarClip ()
 		return floor((tonumber(GetCVar("farclip")) or FARCLIP_MIN) + 0.5);

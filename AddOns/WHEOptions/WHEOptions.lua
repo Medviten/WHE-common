@@ -7,6 +7,7 @@
         .dungeonscale on|off|status  mod-dungeon-scale (dungeons scaled to the number of players)
         .aoeloot on|off|status       mod-aoe-loot (one loot window for all nearby corpses)
         .lootmail on|off|status      mod-aoe-loot (loot that doesn't fit in the bags is mailed)
+        .championing on|off|status   mod-tabard-championing (faction tabards give reputation in dungeons)
 
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
@@ -93,6 +94,17 @@ local OPTIONS = {
             { "^Loot mail is off", false },
             { "^Loot mail is not available", "locked" },
             { "Command 'lootmail[^']*' does not exist", "locked" },
+        },
+    },
+    {
+        key = "championing",
+        label = "Championing: faction tabards give reputation in dungeons and raids",
+        tooltip = "As in Cataclysm: wearing a faction's tabard, kills in dungeons and raids that aren't grey to you give that faction reputation (10 per kill and 150 per boss, 15 and 250 in heroics and raids). Off: tabards are only for show, as in WotLK.",
+        replies = {
+            { "^Tabard championing is on", true },
+            { "^Tabard championing is off", false },
+            { "^Tabard championing is not available", "locked" },
+            { "Command 'championing[^']*' does not exist", "locked" },
         },
     },
 };

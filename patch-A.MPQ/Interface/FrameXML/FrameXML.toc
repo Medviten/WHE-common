@@ -149,5 +149,6 @@ AuctionBuyerPrice.lua
 ArchaeologyTemplates.xml
 ArchaeologyFrame.xml
 ArchaeologyDigSites.xml
+MonkChi.lua
 ## add new modules above here
 LocalizationPost.xml

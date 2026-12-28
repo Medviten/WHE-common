@@ -1,5 +1,6 @@
 --[[
     Interface > AddOns > WHE: switches for the server's per-character options, which are chat commands:
+        .friendlyalliance, .friendlyhorde on|off|status  Faction Free (friendly or at war with the whole team)
         .profxp on|off|status        mod-profession-experience (experience from crafting and gathering)
         .trashtocash on|off|status   mod-junk-to-gold (gray items sold when looted)
         .dungeonrespawn on|off|status DungeonRespawn (respawn at the dungeon entrance, not the graveyard)
@@ -15,6 +16,28 @@
 --]]
 
 local OPTIONS = {
+    {
+        key = "friendlyalliance",
+        label = "Friendly with the Alliance",
+        tooltip = "Your reputation with the Alliance's factions starts from its usual level. Off: it starts from Hated and you are at war with all of them, so you and their guards and citizens can attack each other. Reputation you have earned is kept either way. Can't be changed in combat.",
+        replies = {
+            { "^Friendly with the Alliance: on", true },
+            { "^Friendly with the Alliance: off", false },
+            { "^Friendly with the Alliance: not available", "locked" },
+            { "Command 'friendlyalliance[^']*' does not exist", "locked" },
+        },
+    },
+    {
+        key = "friendlyhorde",
+        label = "Friendly with the Horde",
+        tooltip = "Your reputation with the Horde's factions starts from its usual level. Off: it starts from Hated and you are at war with all of them, so you and their guards and citizens can attack each other. Reputation you have earned is kept either way. Can't be changed in combat.",
+        replies = {
+            { "^Friendly with the Horde: on", true },
+            { "^Friendly with the Horde: off", false },
+            { "^Friendly with the Horde: not available", "locked" },
+            { "Command 'friendlyhorde[^']*' does not exist", "locked" },
+        },
+    },
     {
         key = "profxp",
         label = "Gain experience from professions",
@@ -132,7 +155,7 @@ subtitle:SetText("Server options for this character. Greyed out until the server
 local anchor = subtitle;
 for _, option in ipairs(OPTIONS) do
     local box = CreateFrame("CheckButton", "WHEOptionsCheck_" .. option.key, panel, "InterfaceOptionsCheckButtonTemplate");
-    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12);
+    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6);
     _G[box:GetName() .. "Text"]:SetText(option.label);
     box.tooltipText = option.tooltip;
     box:Disable();

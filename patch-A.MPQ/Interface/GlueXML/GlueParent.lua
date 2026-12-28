@@ -52,7 +52,7 @@ GlueAmbienceTracks["CHARACTERSELECT"] = "GlueScreenIntro";
 GlueAmbienceTracks["GOBLIN"] = "GlueScreenOrcTroll";
 GlueAmbienceTracks["WORGEN"] = "GlueScreenHuman";
 GlueAmbienceTracks["GILNEAN"] = "GlueScreenHuman";
-GlueAmbienceTracks["HIGHELF"] = "GlueScreenHuman";
+GlueAmbienceTracks["HIGHELF"] = "GlueScreenBloodElf";
 GlueAmbienceTracks["KULTIRAN"] = "GlueScreenKulTiran";
 GlueAmbienceTracks["MAGHAR"] = "GlueScreenOrcTroll";
 GlueAmbienceTracks["OGRE"] = "GlueScreenOgre";
@@ -607,6 +607,7 @@ GlueRaceScenes = {
 	["BEHOLDER"] = "Beholder", -- Dwarf 1.35
 	["VRYKUL"] = "Vrykul", -- KulTiran 1.8
 	["ETHEREAL"] = "Ethereal", -- NightElf 1.45
+	["HIGHELF"] = "HighElf", -- Turtle WoW's High Elf scene (F-005's client files)
 };
 
 -- Death knights share one class scene; these races are too tall for its camera and get a copy with the
@@ -656,10 +657,6 @@ function SetBackgroundModel(model, name, race, faction)
 		name = "DeathKnightTall";
 	end
     
-	if (name == "HighElf" or name == "HIGHELF" or name == "High Elf" or name == "HIGH ELF" or name == "HIGH_ELF") then
-		name = "Human";
-	end
-
 	if (name == "Gilnean" or name == "GILNEAN") then
 		name = "Human";
 	end

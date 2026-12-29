@@ -44,9 +44,10 @@ if ( SetCreatePhase and IsMapInstalled ) then
         local phase = offered[selected];
         GlueTooltip_SetOwner(row, CharacterCreateTooltip, -3, -5);
         GlueTooltip_SetText(phase.id == 0 and phase.text or phase.text.."\n"..MIRROR_TEXT, CharacterCreateTooltip);
-        -- the row is at the top of the screen, so below it
-        CharacterCreateTooltip:ClearAllPoints();
-        CharacterCreateTooltip:SetPoint("TOP", row, "BOTTOM", 0, -4);
+        -- The row is at the top of the screen, so below it. Still by BOTTOMLEFT: the race and class buttons share this
+        -- tooltip and set only that point, so any other one would stay and stretch theirs
+        GlueTooltip_SetOwner(row, CharacterCreateTooltip, (row:GetWidth() - CharacterCreateTooltip:GetWidth()) / 2,
+            -4 - CharacterCreateTooltip:GetHeight(), "BOTTOMLEFT", "BOTTOMLEFT");
     end
 
     local function Select(index)

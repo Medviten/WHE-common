@@ -1,0 +1,3 @@
+-- The world phase picker of Character Creation (WHE modpak F-193).
+-- Empty here; realms with F-193 in their manifest get the real file in their patch-WHE.<realm>.MPQ, which wins over
+-- this one while realmName equals the tag.

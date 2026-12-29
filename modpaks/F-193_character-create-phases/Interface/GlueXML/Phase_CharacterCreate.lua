@@ -19,9 +19,8 @@ CHARACTER_CREATE_PHASES = {
 local MIRROR_TEXT = "You also get the mirror that turns this phase on and off.\nCharacters who start in Acherus, Kezan or Gilneas begin in the\nnormal world: use the mirror once you have left.";
 
 if ( SetCreatePhase and IsMapInstalled ) then
-    local offered = {};
+    local offered = { CHARACTER_CREATE_PHASES[1] };
     local selected = 1;
-    local hasOwnScenes = false; -- a phase with its own Gnome and Troll scenes (F-141) is offered
 
     local row = CreateFrame("Frame", "CharacterCreatePhaseRow", CharacterCreateFrame, "CharacterCustomizationFrameTemplate");
     row:ClearAllPoints();
@@ -29,15 +28,22 @@ if ( SetCreatePhase and IsMapInstalled ) then
     row:EnableMouse(true);
     row:Hide();
 
-    -- The Dwarf and Orc scenes outside Cataclysm, where Gnomes and Trolls got their own
+    -- Gnomes and Trolls got their own scenes (F-141) in Cataclysm: the Dwarf and Orc scenes everywhere else, and on
+    -- character select, which does not know a character's phase
     local SHARED_SCENES = { ["GNOME"] = "Dwarf", ["TROLL"] = "Orc" };
     local originalGetCreateBackgroundModel = GetCreateBackgroundModel;
     function GetCreateBackgroundModel()
         local name, race = originalGetCreateBackgroundModel();
-        if ( hasOwnScenes and not offered[selected].ownScenes ) then
+        if ( not offered[selected].ownScenes ) then
             name = SHARED_SCENES[strupper(name)] or name;
         end
         return name, race;
+    end
+
+    local originalGetSelectBackgroundModel = GetSelectBackgroundModel;
+    function GetSelectBackgroundModel(id)
+        local name, race, faction = originalGetSelectBackgroundModel(id);
+        return name and SHARED_SCENES[strupper(name)] or name, race, faction;
     end
 
     local function ShowTooltip()
@@ -75,7 +81,6 @@ if ( SetCreatePhase and IsMapInstalled ) then
     local originalOnShow = CharacterCreate_OnShow;
     function CharacterCreate_OnShow()
         offered = {};
-        hasOwnScenes = false;
         for _, phase in ipairs(CHARACTER_CREATE_PHASES) do
             local installed = true;
             for _, map in ipairs(phase.maps or {}) do
@@ -83,7 +88,6 @@ if ( SetCreatePhase and IsMapInstalled ) then
             end
             if ( installed ) then
                 table.insert(offered, phase);
-                hasOwnScenes = hasOwnScenes or phase.ownScenes;
             end
         end
         Select(1);
@@ -92,7 +96,6 @@ if ( SetCreatePhase and IsMapInstalled ) then
         if ( #offered > 1 and not PAID_SERVICE_TYPE ) then
             row:Show();
         else
-            hasOwnScenes = false;
             row:Hide();
         end
         originalOnShow();

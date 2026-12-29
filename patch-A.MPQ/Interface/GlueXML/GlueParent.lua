@@ -731,6 +731,10 @@ function SetBackgroundModel(model, name, race, faction)
 	-- races without a scene of their own use the scene of the stock race whose start area they share
 	name = GlueBackgroundFallback[strupper(name)] or name;
 	name = GlueRaceScenes[nameupper] or name;
+	-- the world phase picked on character creation can have a scene of its own (CreatePhaseScenes, F-193)
+	if ( model == CharacterCreate and CreatePhaseScenes ) then
+		name = CreatePhaseScenes[nameupper] or name;
+	end
 
     local path = "Interface\\Glues\\Models\\UI_"..name.."\\UI_"..name..".m2";
 	if ( model == CharacterCreate ) then

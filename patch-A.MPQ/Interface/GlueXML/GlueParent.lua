@@ -565,7 +565,6 @@ GlueBackgroundFallback = {
 	["BANSHEE"] = "Scourge", ["FACELESSONE"] = "Orc",
 	["ALLIANCEDRACTHYR"] = "KulTiran", ["HORDEDRACTHYR"] = "Ogre",
 	["ALLIANCEHARANIR"] = "NightElf", ["HORDEHARANIR"] = "Orc",
-	["ALLIANCESKYBORNE"] = "Human", ["HORDESKYBORNE"] = "BloodElf",
 	["CULTIST"] = "Scourge", ["MANARI"] = "BloodElf",
 	["SETHRAK"] = "Human", -- CoA 1.9.9
 	["SUREKI"] = "NightElf", -- CoA 1.9.9
@@ -608,6 +607,14 @@ GlueRaceScenes = {
 	["VRYKUL"] = "Vrykul", -- KulTiran 1.8
 	["ETHEREAL"] = "Ethereal", -- NightElf 1.45
 	["HIGHELF"] = "HighElf", -- Turtle WoW's High Elf scene (F-005's client files)
+	["DARKIRONDWARF"] = "DarkIronDwarf", -- Sirus's Dark Iron Dwarf scene (F-016's client files)
+	["VULPERA"] = "Vulpera", -- Sirus's Vulpera scene (F-019's client files)
+	["ALLIANCESKYBORNE"] = "Skyborne", ["HORDESKYBORNE"] = "Skyborne", -- Sirus's Skyborne scene (patch-A)
+};
+
+-- Races that start on Exile's Reach but keep their own scene (GlueRaceScenes) rather than Stormwind's or Orgrimmar's
+ExilesReachOwnScene = {
+	["VULPERA"] = true, ["ALLIANCESKYBORNE"] = true, ["HORDESKYBORNE"] = true,
 };
 
 -- Death knights share one class scene; these races are too tall for its camera and get a copy with the
@@ -647,7 +654,7 @@ function SetBackgroundModel(model, name, race, faction)
 		faction = select(2, GetFactionForRace(CharacterCreate.selectedRace));
 	end
 	-- an older client returns no faction on character select: it keeps the race's scene
-	if ( faction and not ExilesReachKeepStart[nameupper] ) then
+	if ( faction and not ExilesReachKeepStart[nameupper] and not ExilesReachOwnScene[nameupper] ) then
 		name = (faction == "Horde") and "Horde" or "Alliance";
 		nameupper = strupper(name);
 	end
@@ -685,10 +692,6 @@ function SetBackgroundModel(model, name, race, faction)
 		name = "Ogre";
 	end
 
-	if (name == "Vulpera" or name == "VULPERA") then
-		name = "Tauren";
-	end
-
 	if (name == "Highmountain Tauren" or name == "HIGHMOUNTAIN TAUREN" or name == "HighmountainTauren" or name == "HIGHMOUNTAINTAUREN" or name == "Highmountain_Tauren" or name == "HIGHMOUNTAIN_TAUREN") then
 		name = "HighmountainTauren";
 	end
@@ -707,10 +710,6 @@ function SetBackgroundModel(model, name, race, faction)
 
 	if (name == "HordePandaren" or name == "Horde Pandaren" or name == "Horde_Pandaren" or name == "HORDEPANDAREN" or name == "HORDE PANDAREN" or name == "HORDE_PANDAREN") then
 		name = "Pandaren"; -- MoP's Pandaren scene (UI_Pandaren, in WHE-common), for every Pandaren race
-	end
-
-	if (name == "DarkIronDwarf" or name == "Dark Iron Dwarf"  or name == "Dark_Iron_Dwarf" or name == "DARKIRONDWARF" or name == "DARK IRON DWARF" or name == "DARK_IRON_DWARF") then
-		name = "Dwarf";
 	end
 
 	if (name == "Broken" or name == "BROKEN") then

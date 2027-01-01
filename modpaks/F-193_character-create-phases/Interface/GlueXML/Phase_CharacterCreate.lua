@@ -13,7 +13,7 @@ CHARACTER_CREATE_PHASES = {
     { id = 0, name = "Wrath of the Lich King", text = "The normal world." },
     -- scenes: race file string (upper case) to the phase's own scene, UI_<scene> (patch-TurtleWorld's UI_TurtleGoblin)
     { id = 1, name = "Turtle WoW", maps = { 3161, 3162 }, text = "The Eastern Kingdoms and Kalimdor as Turtle WoW made them.",
-      scenes = { ["GOBLIN"] = "TurtleGoblin" } },
+      scenes = { ["GOBLIN"] = "TurtleGoblin", ["HIGHELF"] = "HighElf" } },
     { id = 2, name = "Cataclysm", maps = { 3153, 3154 }, text = "The Eastern Kingdoms and Kalimdor as the Cataclysm left them.", ownScenes = true },
     { id = 3, name = "WoW Forever", maps = { 3173, 3174 }, text = "The Eastern Kingdoms and Kalimdor as WoW Forever has them." },
 };

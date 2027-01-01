@@ -606,7 +606,7 @@ GlueRaceScenes = {
 	["BEHOLDER"] = "Beholder", -- Dwarf 1.35
 	["VRYKUL"] = "Vrykul", -- KulTiran 1.8
 	["ETHEREAL"] = "Ethereal", -- NightElf 1.45
-	["HIGHELF"] = "HighElf", -- Turtle WoW's High Elf scene (F-005's client files)
+	["HIGHELF"] = "Human", -- Turtle WoW's High Elf scene (UI_HighElf) only in its phase (F-193's CreatePhaseScenes)
 	["DARKIRONDWARF"] = "DarkIronDwarf", -- Sirus's Dark Iron Dwarf scene (F-016's client files)
 	["VULPERA"] = "Vulpera", -- Sirus's Vulpera scene (F-019's client files)
 	["ALLIANCESKYBORNE"] = "Skyborne", ["HORDESKYBORNE"] = "Skyborne", -- Sirus's Skyborne scene (patch-A)

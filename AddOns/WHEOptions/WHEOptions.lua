@@ -13,6 +13,8 @@
     The commands go out as a whisper to yourself: an unknown dot command from a player account is passed on as
     ordinary chat, so on a realm without these modules a /say would be heard by everyone nearby.
     The checkboxes follow the server's replies, which are hidden when this add-on asked.
+
+    "Camouflage custom races" is the exception: it sets the WHE client's raceCamouflage CVar, and the server is not told.
 --]]
 
 local OPTIONS = {
@@ -150,12 +152,12 @@ local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"
 subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8);
 subtitle:SetPoint("RIGHT", panel, "RIGHT", -32, 0);
 subtitle:SetJustifyH("LEFT");
-subtitle:SetText("Server options for this character. Greyed out until the server answers; a realm without them never does.");
+subtitle:SetText("Server options for this character. Greyed out until the server answers; a realm without them never does. The last one is this client's own.");
 
 local anchor = subtitle;
 for _, option in ipairs(OPTIONS) do
     local box = CreateFrame("CheckButton", "WHEOptionsCheck_" .. option.key, panel, "InterfaceOptionsCheckButtonTemplate");
-    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6);
+    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4);
     _G[box:GetName() .. "Text"]:SetText(option.label);
     box.tooltipText = option.tooltip;
     box:Disable();
@@ -165,6 +167,22 @@ for _, option in ipairs(OPTIONS) do
     option.box = box;
     anchor = box;
 end
+
+local camouflage = CreateFrame("CheckButton", "WHEOptionsCheck_camouflage", panel, "InterfaceOptionsCheckButtonTemplate");
+camouflage:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4);
+WHEOptionsCheck_camouflageText:SetText("Camouflage custom races as stock ones");
+camouflage.tooltipText = "For pretending it's 2010: characters of WHE's custom races, yours included, look like one of the ten stock races, and are named so in tooltips. Goblins are Orcs, Worgen Humans, Dark Iron Dwarves Dwarves and so on. Only you see it. Saved for all your characters.";
+camouflage:SetScript("OnClick", function(self)
+    SetCVar("raceCamouflage", self:GetChecked() and "1" or "0");
+end);
+camouflage:SetScript("OnShow", function(self)
+    local known, value = pcall(GetCVar, "raceCamouflage"); -- an error or nil on a client without it
+    if ( known and value ) then
+        self:SetChecked(value == "1");
+    else
+        self:Disable();
+    end
+end);
 
 InterfaceOptions_AddCategory(panel);
 
